@@ -3,6 +3,8 @@
   <PropertyGroup>
     <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Allow inherited feeds and keep source availability failures nonfatal without hiding warnings. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1507;NU1801;NU1900</WarningsNotAsErrors>
     <SuppressNETCoreSdkPreviewMessage>true</SuppressNETCoreSdkPreviewMessage>
     <DebugType>embedded</DebugType>
     <DebugSymbols>true</DebugSymbols>
@@ -13,6 +15,8 @@
          Remove once an Asp.Versioning.OpenApi release supports Microsoft.OpenApi 3.x. -->
     <NoWarn>$(NoWarn);NU1608</NoWarn>
     <UseArtifactsOutput>true</UseArtifactsOutput>
+    <!-- Don't fail restore when a single package source is unreachable; other configured sources are still used. -->
+    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
   </PropertyGroup>
 
   <!-- Enable OpenAI OpenTelemetry so OpenAI calls participate in tracing and metrics. -->

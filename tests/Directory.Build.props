@@ -1,5 +1,10 @@
 <Project>
 
+  <!-- This file doesn't import the root Directory.Build.props. -->
+  <PropertyGroup>
+    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
+  </PropertyGroup>
+
   <!-- MSTest settings -->
   <PropertyGroup>
     <MSTestAnalysisMode>Recommended</MSTestAnalysisMode>
