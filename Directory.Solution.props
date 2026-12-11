@@ -1,6 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <!-- Solution restore runs outside the project-level Directory.Build.props scope. -->
-    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
-  </PropertyGroup>
-</Project>

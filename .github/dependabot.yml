@@ -10,8 +10,6 @@ updates:
       - public-nuget
     schedule:
       interval: weekly
-    cooldown:
-      default-days: 7
     open-pull-requests-limit: 15
     ignore:
       # Stay on the last MediatR version before its license change.
