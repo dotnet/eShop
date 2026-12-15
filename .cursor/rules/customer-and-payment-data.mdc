@@ -1,0 +1,9 @@
+---
+description: Customer data, payment data and test data rules for this fork
+alwaysApply: true
+---
+- Payment goes through a payment token only. Never store, log or accept a card number, expiry date, security code or bank account detail anywhere in the order, basket or buyer models.
+- Treat customer names, user ids, email addresses, street addresses, phone numbers and the contents of an order tied to a customer as customer data.
+- Test fixtures use obviously synthetic values such as "Test Customer One" and made-up identifiers. Never copy values from a real system into a fixture.
+- Never put customer data or payment data into logger calls, console output, exception messages, order descriptions, commit messages, pull request text or Jira comments.
+- When something must be reported, describe it by type and position, for example "line 2 has no price", not by its content.

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [{ "command": "node .cursor/hooks/pci-guard.mjs", "failClosed": true }],
+    "beforeReadFile": [{ "command": "node .cursor/hooks/pci-guard.mjs", "failClosed": true }],
+    "preToolUse": [{ "command": "node .cursor/hooks/pci-guard.mjs", "matcher": "Write", "failClosed": true }]
+  }
+}

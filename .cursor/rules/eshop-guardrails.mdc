@@ -1,0 +1,8 @@
+---
+description: Always-on guardrails for this fork
+alwaysApply: true
+---
+- Run tests for one test project only, for example `dotnet test --project tests/Ordering.UnitTests/Ordering.UnitTests.csproj --no-progress`. Never run the whole solution: the functional tests need containers.
+- Unit tests use MSTest and NSubstitute, as the existing tests do. Do not add another test or mocking library.
+- Domain rules live in `src/Ordering.Domain` and throw `OrderingDomainException`. Do not move a domain rule into a controller or an endpoint.
+- Open pull requests only against this fork (origin). Never against dotnet/eShop.
