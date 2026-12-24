@@ -26,6 +26,7 @@ internal static class Extensions
         services.AddTransient<IIntegrationEventLogService, IntegrationEventLogService<OrderingContext>>();
 
         services.AddTransient<IOrderingIntegrationEventService, OrderingIntegrationEventService>();
+        services.AddHostedService<IntegrationEventLogRetryService>();
 
         builder.AddRabbitMqEventBus("eventbus")
                .AddEventBusSubscriptions();

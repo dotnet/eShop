@@ -14,6 +14,7 @@ public class CatalogContext : DbContext
     public required DbSet<CatalogItem> CatalogItems { get; set; }
     public required DbSet<CatalogBrand> CatalogBrands { get; set; }
     public required DbSet<CatalogType> CatalogTypes { get; set; }
+    public DbSet<ProcessedIntegrationEvent> ProcessedIntegrationEvents => Set<ProcessedIntegrationEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -24,5 +25,6 @@ public class CatalogContext : DbContext
 
         // Add the outbox table to this context
         builder.UseIntegrationEventLogs();
+        builder.Entity<ProcessedIntegrationEvent>().HasKey(e => e.EventId);
     }
 }

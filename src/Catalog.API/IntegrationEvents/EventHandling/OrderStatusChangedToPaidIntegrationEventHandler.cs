@@ -9,6 +9,12 @@ public class OrderStatusChangedToPaidIntegrationEventHandler(
     {
         logger.LogInformation("Handling integration event: {IntegrationEventId} - ({@IntegrationEvent})", @event.Id, @event);
 
+        if (await catalogContext.ProcessedIntegrationEvents.FindAsync(@event.Id) is not null)
+        {
+            logger.LogInformation("Integration event {IntegrationEventId} was already processed", @event.Id);
+            return;
+        }
+
         //we're not blocking stock/inventory
         foreach (var orderStockItem in @event.OrderStockItems)
         {
@@ -16,6 +22,11 @@ public class OrderStatusChangedToPaidIntegrationEventHandler(
 
             catalogItem?.RemoveStock(orderStockItem.Units);
         }
+
+        catalogContext.ProcessedIntegrationEvents.Add(new ProcessedIntegrationEvent
+        {
+            EventId = @event.Id
+        });
 
         await catalogContext.SaveChangesAsync();
     }

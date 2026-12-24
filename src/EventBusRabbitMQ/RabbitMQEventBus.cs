@@ -18,6 +18,7 @@ public sealed class RabbitMQEventBus(
     RabbitMQTelemetry rabbitMQTelemetry) : IEventBus, IDisposable, IHostedService
 {
     private const string ExchangeName = "eshop_event_bus";
+    private const string DeadLetterExchangeName = "eshop_event_bus.dlx";
 
     private readonly ResiliencePipeline _pipeline = CreateResiliencePipeline(options.Value.RetryCount);
     private readonly TextMapPropagator _propagator = rabbitMQTelemetry.Propagator;
@@ -37,7 +38,9 @@ public sealed class RabbitMQEventBus(
             logger.LogTrace("Creating RabbitMQ channel to publish event: {EventId} ({EventName})", @event.Id, routingKey);
         }
 
-        using var channel = (await _rabbitMQConnection?.CreateChannelAsync()) ?? throw new InvalidOperationException("RabbitMQ connection is not open");
+        using var channel = (await _rabbitMQConnection?.CreateChannelAsync(new CreateChannelOptions(
+            publisherConfirmationsEnabled: true,
+            publisherConfirmationTrackingEnabled: true))) ?? throw new InvalidOperationException("RabbitMQ connection is not open");
 
         if (logger.IsEnabled(LogLevel.Trace))
         {
@@ -172,11 +175,10 @@ public sealed class RabbitMQEventBus(
             logger.LogWarning(ex, "Error Processing message \"{Message}\"", message);
 
             activity.SetExceptionTags(ex);
+            await _consumerChannel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+            return;
         }
 
-        // Even on exception we take the message off the queue.
-        // in a REAL WORLD app this should be handled with a Dead Letter Exchange (DLX). 
-        // For more information see: https://www.rabbitmq.com/dlx.html
         await _consumerChannel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
     }
 
@@ -255,12 +257,32 @@ public sealed class RabbitMQEventBus(
                     exchange: ExchangeName,
                     type: "direct");
 
+                await _consumerChannel.ExchangeDeclareAsync(
+                    exchange: DeadLetterExchangeName,
+                    type: "fanout");
+
+                var deadLetterQueue = $"{_queueName}_dlq";
+                await _consumerChannel.QueueDeclareAsync(
+                    queue: deadLetterQueue,
+                    durable: true,
+                    exclusive: false,
+                    autoDelete: false,
+                    arguments: null);
+
+                await _consumerChannel.QueueBindAsync(
+                    queue: deadLetterQueue,
+                    exchange: DeadLetterExchangeName,
+                    routingKey: string.Empty);
+
                 await _consumerChannel.QueueDeclareAsync(
                     queue: _queueName,
                     durable: true,
                     exclusive: false,
                     autoDelete: false,
-                    arguments: null);
+                    arguments: new Dictionary<string, object>
+                    {
+                        ["x-dead-letter-exchange"] = DeadLetterExchangeName
+                    });
 
                 if (logger.IsEnabled(LogLevel.Trace))
                 {
