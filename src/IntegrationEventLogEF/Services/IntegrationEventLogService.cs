@@ -31,6 +31,21 @@ public class IntegrationEventLogService<TContext> : IIntegrationEventLogService,
         return [];
     }
 
+    public async Task<IEnumerable<IntegrationEventLogEntry>> RetrieveEventLogsToRetryAsync()
+    {
+        var result = await _context.Set<IntegrationEventLogEntry>()
+            .Where(e => e.State == EventStateEnum.PublishedFailed || e.State == EventStateEnum.InProgress)
+            .ToListAsync();
+
+        if (result.Count != 0)
+        {
+            return result.OrderBy(o => o.CreationTime)
+                .Select(e => e.DeserializeJsonContent(_eventTypes.FirstOrDefault(t => t.Name == e.EventTypeShortName)));
+        }
+
+        return [];
+    }
+
     public Task SaveEventAsync(IntegrationEvent @event, IDbContextTransaction transaction)
     {
         if (transaction == null) throw new ArgumentNullException(nameof(transaction));

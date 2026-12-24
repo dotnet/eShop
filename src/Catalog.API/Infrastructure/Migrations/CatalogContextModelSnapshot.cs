@@ -114,6 +114,16 @@ namespace eShop.Catalog.API.Infrastructure.Migrations
                     b.ToTable("CatalogType", (string)null);
                 });
 
+            modelBuilder.Entity("eShop.Catalog.API.Model.ProcessedIntegrationEvent", b =>
+                {
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("ProcessedIntegrationEvents", (string)null);
+                });
+
             modelBuilder.Entity("eShop.IntegrationEventLogEF.IntegrationEventLogEntry", b =>
                 {
                     b.Property<Guid>("EventId")
