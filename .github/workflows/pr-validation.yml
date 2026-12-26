@@ -8,9 +8,6 @@ on:
       - main
     paths-ignore:
       - '**.md'
-      - 'src/ClientApp/**'
-      - 'tests/ClientApp.UnitTests/**'
-      - '.github/workflows/pr-validation-maui.yml'
 
 permissions:
   contents: read

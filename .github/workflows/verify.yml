@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       web: ${{ steps.filter.outputs.web }}
-      maui: ${{ steps.filter.outputs.maui }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -32,17 +31,10 @@ jobs:
           tr '\0' '\n' < "$RUNNER_TEMP/changed.txt"
 
           # Keep in sync with paths-ignore in pr-validation.yml and playwright.yml.
-          if grep -zqvE '(\.md$|^src/ClientApp/|^tests/ClientApp\.UnitTests/|^\.github/workflows/pr-validation-maui\.yml$)' "$RUNNER_TEMP/changed.txt"; then
+          if grep -zqvE '\.md$' "$RUNNER_TEMP/changed.txt"; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          # Keep in sync with paths in pr-validation-maui.yml.
-          if grep -zqE '^(src/ClientApp/|tests/ClientApp\.UnitTests/|\.github/workflows/(pr-validation-maui|verify)\.yml$)' "$RUNNER_TEMP/changed.txt"; then
-            echo "maui=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "maui=false" >> "$GITHUB_OUTPUT"
           fi
 
   markdownlint:
@@ -61,26 +53,18 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     uses: ./.github/workflows/playwright.yml
 
-  maui:
-    name: .NET MAUI
-    needs: changes
-    if: needs.changes.outputs.maui == 'true'
-    uses: ./.github/workflows/pr-validation-maui.yml
-
   verify:
     if: always()
-    needs: [changes, markdownlint, build-and-test, playwright, maui]
+    needs: [changes, markdownlint, build-and-test, playwright]
     runs-on: ubuntu-latest
     steps:
       - name: Check results
         env:
           CHANGES: ${{ needs.changes.result }}
           WEB: ${{ needs.changes.outputs.web }}
-          MAUI: ${{ needs.changes.outputs.maui }}
           MARKDOWNLINT: ${{ needs.markdownlint.result }}
           BUILD_AND_TEST: ${{ needs.build-and-test.result }}
           PLAYWRIGHT: ${{ needs.playwright.result }}
-          MAUI_RESULT: ${{ needs.maui.result }}
         run: |
           failed=0
           # Usage: check <name> <selected:true|false> <result>
@@ -96,5 +80,4 @@ jobs:
           check markdownlint true "$MARKDOWNLINT"
           check build-and-test "$WEB" "$BUILD_AND_TEST"
           check playwright "$WEB" "$PLAYWRIGHT"
-          check maui "$MAUI" "$MAUI_RESULT"
           exit $failed
